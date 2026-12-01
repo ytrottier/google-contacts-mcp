@@ -40,11 +40,11 @@ mkdir "$env:USERPROFILE\mcp" -Force
 git clone https://github.com/ytrottier/google-contacts-mcp "$env:USERPROFILE\mcp\google-contacts-mcp"
 cd "$env:USERPROFILE\mcp\google-contacts-mcp"
 git checkout yannick/main
-npm ci
-npm run build
+npm.cmd ci
+npm.cmd run build
 ```
 
-If PowerShell says running scripts is disabled when you type `npm`, use `npm.cmd` instead (e.g. `npm.cmd ci`).
+This guide uses `npm.cmd` rather than `npm`: on Windows, PowerShell blocks the `npm` script by default, and `npm.cmd` does the same thing without that block.
 
 Photos are read from subfolders of one top-level photo folder, here your `Pictures` folder. You name the subfolder each time you ask for a photo, for example "from jane.jpg in my contact-photos folder". Create a first subfolder:
 
@@ -60,12 +60,12 @@ The tool can never read anything outside the top-level folder. If you'd like you
 cd "$env:USERPROFILE\mcp\google-contacts-mcp"
 $env:GOOGLE_CLIENT_ID = "<client id>.apps.googleusercontent.com"
 $env:GOOGLE_CLIENT_SECRET = "<client secret>"
-npm run auth
+npm.cmd run auth
 ```
 
 Your browser opens Google's consent screen. (If it doesn't, copy the URL printed in PowerShell.) Approve it, and you should see "Signed in to google-contacts-mcp". The refresh token is saved to `%APPDATA%\google-contacts-mcp\token.json`.
 
-Run `npm run auth` again whenever Claude reports that the sign-in has expired or been revoked, for example after you remove the app's access in your Google account.
+Run `npm.cmd run auth` again whenever Claude reports that the sign-in has expired or been revoked, for example after you remove the app's access in your Google account.
 
 ## 4. Claude Desktop configuration
 
@@ -92,7 +92,7 @@ Open the config file. The easiest way is from Claude Desktop: *Settings → Deve
 Notes:
 
 - Backslashes in JSON paths must be doubled, as shown.
-- `GOOGLE_CONTACTS_TOKEN_FILE` is the default location written out in full. Setting it explicitly means Claude Desktop reads the same file `npm run auth` wrote, even if the Store version of Claude Desktop redirects `%APPDATA%` for its child processes.
+- `GOOGLE_CONTACTS_TOKEN_FILE` is the default location written out in full. Setting it explicitly means Claude Desktop reads the same file `npm.cmd run auth` wrote, even if the Store version of Claude Desktop redirects `%APPDATA%` for its child processes.
 - `PHOTO_ROOT` is the top-level photo folder. Each request names a subfolder inside it. If you set this up earlier with `PHOTO_DIR`, that still works, but the subfolder is now named in each request.
 - `DISABLE_DELETE_TOOLS=1` hides the tools that permanently delete contacts, photos and labels.
 - **About the client secret:** under Google's model, a Desktop-app client secret is not truly secret; it ships inside installed apps. Your real credential is the refresh token in `token.json`. Still, don't share or commit this config file or `token.json`. Anyone who has both can read and edit your contacts.
@@ -124,8 +124,8 @@ The People API has no trash. If something goes wrong, open [Google Contacts](htt
 ```powershell
 cd "$env:USERPROFILE\mcp\google-contacts-mcp"
 git pull
-npm ci
-npm run build
+npm.cmd ci
+npm.cmd run build
 ```
 
 Then restart Claude Desktop.
