@@ -13,15 +13,27 @@ Each person who connects signs in with their own Google account, and the server 
 
 All commands below go in **Google Cloud Shell**. Open <https://console.cloud.google.com>, select the CRC project you used for the laptop setup, and click the **>_** icon at the top right. You need permission to deploy in that project. If a step is refused, ask whoever administers CRC's Google Cloud.
 
+**Google Auth Platform** is the part of the console that manages sign-in (OAuth) settings. The quickest way in is the direct links below, which open it for whichever project is selected at the top of the page. You can also type "Google Auth Platform" in the console's search bar.
+
+## 0. Link a billing account
+
+Cloud Run, Cloud Build and Secret Manager only work in a project with a billing account linked, even when usage stays within Google's free tier. Without one, the commands below fail with "Billing account for project … is not found".
+
+1. Open <https://console.cloud.google.com/billing/linkedaccount?project=crc-contacts-mcp>.
+2. Click **Link a billing account** and choose CRC's billing account. If you can't see one, or aren't allowed to link it, ask whoever manages CRC's Google Cloud billing to link it, or to give you the *Billing Account User* role.
+3. Optional but recommended: in **Billing → Budgets & alerts**, create a small monthly budget (for example $5) with email alerts, so any unexpected cost is flagged.
+
+Light use with the settings below normally stays within the free tier.
+
 ## 1. Create a Web OAuth client
 
 The laptop uses a *Desktop* client. The cloud needs a separate *Web application* client. Keep both.
 
-1. Go to **Google Auth Platform → Clients → Create client**.
+1. Open <https://console.cloud.google.com/auth/clients> (**Google Auth Platform → Clients**) and click **Create client**.
 2. Application type: **Web application**. Name: `Contacts MCP (cloud)`.
 3. Leave *Authorized redirect URIs* empty for now. You'll add them in step 4.
 4. Create, then copy the **Client ID** and **Client secret**.
-5. Only if you'll run the Drive copy: in **Google Auth Platform → Data access → Add or remove scopes**, add `https://www.googleapis.com/auth/drive.readonly`.
+5. Only if you'll run the Drive copy: open <https://console.cloud.google.com/auth/scopes> (**Google Auth Platform → Data access**), click **Add or remove scopes**, and add `https://www.googleapis.com/auth/drive.readonly`.
 
 ## 2. Store the client in Secret Manager
 
@@ -86,7 +98,7 @@ Notes:
 
 ## 4. Add the redirect addresses to the Web client
 
-Back in **Google Auth Platform → Clients → Contacts MCP (cloud)**, add one *Authorized redirect URI* for each service you deployed:
+Back in <https://console.cloud.google.com/auth/clients>, open **Contacts MCP (cloud)** and add one *Authorized redirect URI* for each service you deployed:
 
 - the printed `$URL` followed by `/callback`, for example `https://contacts-mcp-abc123-nn.a.run.app/callback`
 - for the Drive copy, the printed `$DRIVE_URL` followed by `/callback`
