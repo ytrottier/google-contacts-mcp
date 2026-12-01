@@ -99,7 +99,7 @@ const transport = process.env.MCP_TRANSPORT || 'stdio';
 		setupSignalHandlers(async () => server.close());
 
 		const stdioTransport = new StdioServerTransport();
-		await server.connect(stdioTransport as Transport);
+		await server.connect(stdioTransport);
 		console.error('Google Contacts MCP server running on stdio');
 	} else if (transport === 'http') {
 		if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
