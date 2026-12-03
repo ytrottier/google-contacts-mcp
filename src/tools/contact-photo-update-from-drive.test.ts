@@ -89,10 +89,10 @@ describe('contact_photo_update_from_drive', () => {
 	it('escapes quotes in folder and file names', async () => {
 		routes = [folderSearch([{id: 'folder-1'}]), fileSearch([{id: 'file-1'}]), download(PNG), people];
 
-		await callTool('Yannick\'s photos', 'o\'brien.png');
+		await callTool('Jane\'s photos', 'o\'brien.png');
 
 		const urls = fetchMock.mock.calls.map(([u]) => new URL(u as string));
-		expect(urls[0]!.searchParams.get('q')).toContain('name = \'Yannick\\\'s photos\'');
+		expect(urls[0]!.searchParams.get('q')).toContain('name = \'Jane\\\'s photos\'');
 		expect(urls[1]!.searchParams.get('q')).toContain('name = \'o\\\'brien.png\'');
 	});
 

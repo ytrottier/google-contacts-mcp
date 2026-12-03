@@ -15,21 +15,21 @@ winget install Git.Git
 
 Close and reopen PowerShell, then check: `node -v` (should be v22 or later) and `git --version`.
 
-## 1. Google Cloud project (once, under your CRC Workspace account)
+## 1. Google Cloud project (once, under your work Google Workspace account)
 
-Sign in to <https://console.cloud.google.com/> with your **@carbonremoval.ca** account.
+Sign in to <https://console.cloud.google.com/> with your work Google account.
 
-1. **Create a project**, e.g. `crc-contacts-mcp`, in the CRC organization.
+1. **Create a project**, e.g. `contacts-mcp`, in your organization.
 2. **Enable the People API**: *APIs & Services → Library →* search "Google People API" *→ Enable*.
 3. **OAuth consent screen** (*Google Auth Platform*, formerly "OAuth consent screen"):
-   - *Branding*: app name e.g. "Contacts MCP (Yannick)", your email as support and developer contact.
+   - *Branding*: app name e.g. "Contacts MCP", your email as support and developer contact.
    - *Audience*: user type **Internal**. Internal apps need no Google verification, and their refresh tokens don't expire after 7 days the way "External / Testing" ones do.
    - *Data access → Add or remove scopes*: add these three:
      - `https://www.googleapis.com/auth/contacts`
      - `https://www.googleapis.com/auth/directory.readonly`
      - `https://www.googleapis.com/auth/contacts.other.readonly`
 4. **OAuth client**: *Clients → Create client →* application type **Desktop app**, name e.g. "Claude Desktop". Copy the **Client ID** and **Client secret**.
-5. **If sign-in is blocked** later with "access blocked / admin restricted": a CRC Workspace admin may need to allow the app. In the Admin console go to *Security → Access and data control → API controls → Manage third-party app access*, add the OAuth client ID and mark it **Trusted**. This happens if access to Contacts is restricted for the domain.
+5. **If sign-in is blocked** later with "access blocked / admin restricted": a Workspace admin in your organization may need to allow the app. In the Admin console go to *Security → Access and data control → API controls → Manage third-party app access*, add the OAuth client ID and mark it **Trusted**. This happens if access to Contacts is restricted for the domain.
 
 ## 2. Install
 

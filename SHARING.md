@@ -15,18 +15,18 @@ Whichever you pick:
 
 ## Cloud versions
 
-Ask Yannick for the connector address, then in Claude open the connectors directory (*Browse connectors*, or *Browse plugins* in some versions), click **Add**, then **Add custom connector**:
+Ask whoever set up the connector for its address, then in Claude open the connectors directory (*Browse connectors*, or *Browse plugins* in some versions), click **Add**, then **Add custom connector**:
 
 - Name: `Contacts (cloud)` or `Contacts (cloud + Drive photos)`
 - URL: the address you were given, ending in `/mcp`
 - Sign-in method: leave it on **OAuth**, with **Automatic registration (DCR)**. No client ID or secret is needed.
 
-Click **Add**, then sign in with your CRC Google account and allow the permissions. The Drive version shows a Google screen asking for read access to your Drive. Only accept it if you want photos from Drive. Otherwise, use the plain cloud version.
+Click **Add**, then sign in with your work Google account and allow the permissions. The Drive version shows a Google screen asking for read access to your Drive. Only accept it if you want photos from Drive. Otherwise, use the plain cloud version.
 
 If you don't see *Add custom connector*, your Claude organization owner may need to add the connector for the organization.
 
 ## Laptop version
 
-Follow `SETUP-WINDOWS.md`. It needs Node.js and about 15 minutes. You choose your own top-level photo folder (`PHOTO_ROOT`) in the setup, and the tool never reads outside it. Use the client ID and secret Yannick gives you, and don't share them outside CRC.
+Follow `SETUP-WINDOWS.md`. It needs Node.js and about 15 minutes. You choose your own top-level photo folder (`PHOTO_ROOT`) in the setup, and the tool never reads outside it. Use the client ID and secret given to you by whoever set it up, and don't share them outside your organization.
 
 You can also use a laptop version and a cloud version together. Claude shows them under the names you gave them.

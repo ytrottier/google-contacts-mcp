@@ -1,6 +1,8 @@
 # Running google-contacts-mcp in the cloud (Google Cloud Run)
 
-This puts the contacts server on Google Cloud Run, in CRC's Google Cloud project, so Claude can use it from the web, the mobile app, Cowork and cloud sessions, even with your laptop off. You then add it to Claude as a connector.
+This puts the contacts server on Google Cloud Run, in your organization's Google Cloud project, so Claude can use it from the web, the mobile app, Cowork and cloud sessions, even with your laptop off. You then add it to Claude as a connector.
+
+Only the person deploying the server needs this guide. People who just want to use it follow `SHARING.md`.
 
 You can run two copies from the same code:
 
@@ -11,7 +13,7 @@ You can run two copies from the same code:
 
 Each person who connects signs in with their own Google account, and the server only ever acts on that person's own contacts and Drive. The server stores no sign-ins: Claude holds each person's sign-in and sends it with each request.
 
-All commands below go in **Google Cloud Shell**. Open <https://console.cloud.google.com>, select the CRC project you used for the laptop setup, and click the **>_** icon at the top right. You need permission to deploy in that project. If a step is refused, ask whoever administers CRC's Google Cloud.
+All commands below go in **Google Cloud Shell**. Open <https://console.cloud.google.com>, select the project you used for the laptop setup, and click the **>_** icon at the top right. You need permission to deploy in that project. If a step is refused, ask whoever administers your organization's Google Cloud.
 
 **Google Auth Platform** is the part of the console that manages sign-in (OAuth) settings. The quickest way in is the direct links below, which open it for whichever project is selected at the top of the page. You can also type "Google Auth Platform" in the console's search bar.
 
@@ -19,8 +21,8 @@ All commands below go in **Google Cloud Shell**. Open <https://console.cloud.goo
 
 Cloud Run, Cloud Build and Secret Manager only work in a project with a billing account linked, even when usage stays within Google's free tier. Without one, the commands below fail with "Billing account for project … is not found".
 
-1. Open <https://console.cloud.google.com/billing/linkedaccount?project=crc-contacts-mcp>.
-2. Click **Link a billing account** and choose CRC's billing account. If you can't see one, or aren't allowed to link it, ask whoever manages CRC's Google Cloud billing to link it, or to give you the *Billing Account User* role.
+1. Open <https://console.cloud.google.com/billing/linkedaccount> with your project selected.
+2. Click **Link a billing account** and choose your organization's billing account. If you can't see one, or aren't allowed to link it, ask whoever manages your organization's Google Cloud billing to link it, or to give you the *Billing Account User* role.
 3. Optional but recommended: in **Billing → Budgets & alerts**, create a small monthly budget (for example $5) with email alerts, so any unexpected cost is flagged.
 
 Light use with the settings below normally stays within the free tier.
@@ -61,23 +63,24 @@ The last command lets Cloud Run build the code you upload. Without it, the deplo
 
 ## 3. Deploy
 
-Get the code:
+Get the code, and choose a Cloud Run region near you (the example is Montréal; see `gcloud run regions list`):
 
 ```bash
 git clone -b yannick/main https://github.com/ytrottier/google-contacts-mcp
 cd google-contacts-mcp
+REGION=northamerica-northeast1
 ```
 
 Deploy **Contacts (cloud)**:
 
 ```bash
 gcloud run deploy contacts-mcp --source . \
-  --region northamerica-northeast1 --allow-unauthenticated --min-instances 0 \
+  --region "$REGION" --allow-unauthenticated --min-instances 0 \
   --update-env-vars DISABLE_DELETE_TOOLS=1 \
   --set-secrets GOOGLE_CLIENT_ID=contacts-mcp-client-id:latest,GOOGLE_CLIENT_SECRET=contacts-mcp-client-secret:latest
 
-URL=$(gcloud run services describe contacts-mcp --region northamerica-northeast1 --format='value(status.url)')
-gcloud run services update contacts-mcp --region northamerica-northeast1 --update-env-vars MCP_BASE_URL=$URL
+URL=$(gcloud run services describe contacts-mcp --region "$REGION" --format='value(status.url)')
+gcloud run services update contacts-mcp --region "$REGION" --update-env-vars MCP_BASE_URL=$URL
 echo "$URL"
 ```
 
@@ -85,28 +88,28 @@ Optionally, deploy **Contacts (cloud + Drive photos)**. It uses the same command
 
 ```bash
 gcloud run deploy contacts-mcp-drive --source . \
-  --region northamerica-northeast1 --allow-unauthenticated --min-instances 0 \
+  --region "$REGION" --allow-unauthenticated --min-instances 0 \
   --update-env-vars DISABLE_DELETE_TOOLS=1,ENABLE_DRIVE_PHOTOS=1 \
   --set-secrets GOOGLE_CLIENT_ID=contacts-mcp-client-id:latest,GOOGLE_CLIENT_SECRET=contacts-mcp-client-secret:latest
 
-DRIVE_URL=$(gcloud run services describe contacts-mcp-drive --region northamerica-northeast1 --format='value(status.url)')
-gcloud run services update contacts-mcp-drive --region northamerica-northeast1 --update-env-vars MCP_BASE_URL=$DRIVE_URL
+DRIVE_URL=$(gcloud run services describe contacts-mcp-drive --region "$REGION" --format='value(status.url)')
+gcloud run services update contacts-mcp-drive --region "$REGION" --update-env-vars MCP_BASE_URL=$DRIVE_URL
 echo "$DRIVE_URL"
 ```
 
 Notes:
 - The first deploy asks to create an Artifact Registry repository. Answer **Y**.
 - Builds take a few minutes.
-- `--allow-unauthenticated` is needed because Claude connects from the internet. Access is controlled by the Google sign-in instead: your OAuth app is **Internal**, so only CRC Google accounts can sign in. The server also only sends sign-in codes back to Claude and other known apps, and requires PKCE (Adam's 1.3.1 fix).
-- If the deploy ends with "Setting IAM policy failed" and "do not belong to a permitted customer", CRC's organization policy (domain restricted sharing) blocks public ("allUsers") access. The service is deployed but not reachable yet. Instead of changing CRC's policy, turn off Cloud Run's own invoker check on just this service, then let CRC's Google Cloud administrator know you did:
+- `--allow-unauthenticated` is needed because Claude connects from the internet. Access is controlled by the Google sign-in instead: your OAuth app is **Internal**, so only Google accounts in your organization can sign in. The server also only sends sign-in codes back to Claude and other known apps, and requires PKCE (Adam's 1.3.1 fix).
+- If the deploy ends with "Setting IAM policy failed" and "do not belong to a permitted customer", your organization's policy (domain restricted sharing) blocks public ("allUsers") access. The service is deployed but not reachable yet. Instead of changing that policy, turn off Cloud Run's own invoker check on just this service, then let your Google Cloud administrator know you did:
 
   ```bash
-  gcloud run services update contacts-mcp --region northamerica-northeast1 --no-invoker-iam-check
+  gcloud run services update contacts-mcp --region "$REGION" --no-invoker-iam-check
   ```
 
   Do the same for `contacts-mcp-drive` if you deploy it. Sign-in is still required: the server accepts only Google sign-ins issued to your OAuth client.
 - `--min-instances 0` means the service sleeps when unused. The first request after a pause takes a few seconds, and the cost stays at or near zero for light use.
-- `DISABLE_DELETE_TOOLS=1` leaves out the tools that permanently delete contacts, photos and labels. To turn them on later for a service: `gcloud run services update contacts-mcp --region northamerica-northeast1 --remove-env-vars DISABLE_DELETE_TOOLS`.
+- `DISABLE_DELETE_TOOLS=1` leaves out the tools that permanently delete contacts, photos and labels. To turn them on later for a service: `gcloud run services update contacts-mcp --region "$REGION" --remove-env-vars DISABLE_DELETE_TOOLS`.
 
 ## 4. Add the redirect addresses to the Web client
 
@@ -125,7 +128,7 @@ In Claude (claude.ai or the desktop app), open the connectors directory (*Browse
 - URL: the service address followed by `/mcp`, for example `https://contacts-mcp-abc123-nn.a.run.app/mcp`
 - Sign-in method: leave it on **OAuth** (Claude detects it). OAuth client: **Automatic registration (DCR)**. You don't need to paste a client ID or secret.
 
-Click **Add**. Claude opens Google's sign-in: sign in with your CRC Google account and allow the permissions.
+Click **Add**. Claude opens Google's sign-in: sign in with your work Google account and allow the permissions.
 
 If you don't see *Add custom connector*, the owner of your Claude organization may need to add it for the organization.
 
@@ -146,4 +149,4 @@ From Claude on the web or your phone:
 cd ~/google-contacts-mcp && git pull
 ```
 
-Then re-run the `gcloud run deploy …` command for each service from step 3. The `MCP_BASE_URL` and the secrets are kept.
+Then set `REGION` again and re-run the `gcloud run deploy …` command for each service from step 3. The `MCP_BASE_URL` and the secrets are kept.
