@@ -30,7 +30,7 @@ Light use with the settings below normally stays within the free tier.
 The laptop uses a *Desktop* client. The cloud needs a separate *Web application* client. Keep both.
 
 1. Open <https://console.cloud.google.com/auth/clients> (**Google Auth Platform → Clients**) and click **Create client**.
-2. Application type: **Web application**. Name: `Contacts MCP (cloud)`.
+2. Application type: **Web application**. Name: `Contacts MCP (cloud)`. If the form shows a checkbox about the client being used by an AI agent, tick it: Claude is the agent.
 3. Leave *Authorized redirect URIs* empty for now. You'll add them in step 4.
 4. Create, then copy the **Client ID** and **Client secret**.
 5. Only if you'll run the Drive copy: open <https://console.cloud.google.com/auth/scopes> (**Google Auth Platform → Data access**), click **Add or remove scopes**, and add `https://www.googleapis.com/auth/drive.readonly`.
@@ -51,7 +51,13 @@ for s in contacts-mcp-client-id contacts-mcp-client-secret; do
     --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
     --role=roles/secretmanager.secretAccessor
 done
+
+gcloud projects add-iam-policy-binding "$(gcloud config get-value project)" \
+  --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+  --role=roles/run.builder --condition=None
 ```
+
+The last command lets Cloud Run build the code you upload. Without it, the deploy in step 3 fails with an error mentioning `storage.objects.get`.
 
 ## 3. Deploy
 
@@ -92,7 +98,13 @@ Notes:
 - The first deploy asks to create an Artifact Registry repository. Answer **Y**.
 - Builds take a few minutes.
 - `--allow-unauthenticated` is needed because Claude connects from the internet. Access is controlled by the Google sign-in instead: your OAuth app is **Internal**, so only CRC Google accounts can sign in. The server also only sends sign-in codes back to Claude and other known apps, and requires PKCE (Adam's 1.3.1 fix).
-- If the deploy is refused because of an organization policy about public ("allUsers") access, CRC's Google Cloud administrator needs to allow it for these services.
+- If the deploy ends with "Setting IAM policy failed" and "do not belong to a permitted customer", CRC's organization policy (domain restricted sharing) blocks public ("allUsers") access. The service is deployed but not reachable yet. Instead of changing CRC's policy, turn off Cloud Run's own invoker check on just this service, then let CRC's Google Cloud administrator know you did:
+
+  ```bash
+  gcloud run services update contacts-mcp --region northamerica-northeast1 --no-invoker-iam-check
+  ```
+
+  Do the same for `contacts-mcp-drive` if you deploy it. Sign-in is still required: the server accepts only Google sign-ins issued to your OAuth client.
 - `--min-instances 0` means the service sleeps when unused. The first request after a pause takes a few seconds, and the cost stays at or near zero for light use.
 - `DISABLE_DELETE_TOOLS=1` leaves out the tools that permanently delete contacts, photos and labels. To turn them on later for a service: `gcloud run services update contacts-mcp --region northamerica-northeast1 --remove-env-vars DISABLE_DELETE_TOOLS`.
 
@@ -107,12 +119,13 @@ Then click **Save**. It can take a few minutes to take effect.
 
 ## 5. Add it to Claude
 
-In Claude (claude.ai or the desktop app), go to **Settings → Connectors → Add custom connector**:
+In Claude (claude.ai or the desktop app), open the connectors directory (*Browse connectors*, or *Browse plugins* in some versions), click **Add**, then **Add custom connector**:
 
 - Name: `Contacts (cloud)`, or `Contacts (cloud + Drive photos)` for the Drive copy
 - URL: the service address followed by `/mcp`, for example `https://contacts-mcp-abc123-nn.a.run.app/mcp`
+- Sign-in method: leave it on **OAuth** (Claude detects it). OAuth client: **Automatic registration (DCR)**. You don't need to paste a client ID or secret.
 
-Click **Connect** and sign in with your CRC Google account.
+Click **Add**. Claude opens Google's sign-in: sign in with your CRC Google account and allow the permissions.
 
 If you don't see *Add custom connector*, the owner of your Claude organization may need to add it for the organization.
 

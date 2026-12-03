@@ -15,12 +15,13 @@ Whichever you pick:
 
 ## Cloud versions
 
-Ask Yannick for the connector address, then in Claude go to **Settings → Connectors → Add custom connector**:
+Ask Yannick for the connector address, then in Claude open the connectors directory (*Browse connectors*, or *Browse plugins* in some versions), click **Add**, then **Add custom connector**:
 
 - Name: `Contacts (cloud)` or `Contacts (cloud + Drive photos)`
 - URL: the address you were given, ending in `/mcp`
+- Sign-in method: leave it on **OAuth**, with **Automatic registration (DCR)**. No client ID or secret is needed.
 
-Click **Connect** and sign in with your CRC Google account. The Drive version shows a Google screen asking for read access to your Drive. Only accept it if you want photos from Drive. Otherwise, use the plain cloud version.
+Click **Add**, then sign in with your CRC Google account and allow the permissions. The Drive version shows a Google screen asking for read access to your Drive. Only accept it if you want photos from Drive. Otherwise, use the plain cloud version.
 
 If you don't see *Add custom connector*, your Claude organization owner may need to add the connector for the organization.
 
