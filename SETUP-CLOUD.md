@@ -35,7 +35,7 @@ The laptop uses a *Desktop* client. The cloud needs a separate *Web application*
 2. Application type: **Web application**. Name: `Contacts MCP (cloud)`. If the form shows a checkbox about the client being used by an AI agent, tick it: Claude is the agent.
 3. Leave *Authorized redirect URIs* empty for now. You'll add them in step 4.
 4. Create, then copy the **Client ID** and **Client secret**.
-5. Only if you'll run the Drive copy: open <https://console.cloud.google.com/auth/scopes> (**Google Auth Platform → Data access**), click **Add or remove scopes**, and add `https://www.googleapis.com/auth/drive.readonly`.
+5. Only if you'll run the Drive copy: first turn on the Google Drive API at <https://console.cloud.google.com/apis/library/drive.googleapis.com> (click **Enable**). Then open <https://console.cloud.google.com/auth/scopes> (**Google Auth Platform → Data access**), refresh the page, click **Add or remove scopes**, and add `https://www.googleapis.com/auth/drive.readonly`. The scope only appears in the list once the API is on.
 
 ## 2. Store the client in Secret Manager
 
