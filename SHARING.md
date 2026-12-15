@@ -17,7 +17,7 @@ Whichever you pick:
 
 Ask whoever set up the connector for its address, then in Claude open the connectors directory (*Browse connectors*, or *Browse plugins* in some versions), click **Add**, then **Add custom connector**:
 
-- Name: `Contacts (cloud)` or `Contacts (cloud + Drive photos)`
+- Name: Claude fills it in (`Contacts (cloud)` or `Contacts (cloud + Drive photos)`)
 - URL: the address you were given, ending in `/mcp`
 - Sign-in method: leave it on **OAuth**, with **Automatic registration (DCR)**. No client ID or secret is needed.
 

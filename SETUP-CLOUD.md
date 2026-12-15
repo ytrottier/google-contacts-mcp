@@ -126,7 +126,7 @@ Then click **Save**. It can take a few minutes to take effect.
 
 In Claude (claude.ai or the desktop app), open the connectors directory (*Browse connectors*, or *Browse plugins* in some versions), click **Add**, then **Add custom connector**:
 
-- Name: `Contacts (cloud)`, or `Contacts (cloud + Drive photos)` for the Drive copy
+- Name: Claude fills it in from `MCP_DISPLAY_NAME`: `Contacts (cloud)`, or `Contacts (cloud + Drive photos)` for the Drive copy
 - URL: the service address followed by `/mcp`, for example `https://contacts-mcp-abc123-nn.a.run.app/mcp`
 - Sign-in method: leave it on **OAuth** (Claude detects it). OAuth client: **Automatic registration (DCR)**. You don't need to paste a client ID or secret.
 
