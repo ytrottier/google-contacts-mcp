@@ -42,22 +42,40 @@ describe('HTTP transport', () => {
 		});
 	});
 
-	async function advertisedScopes(): Promise<string[]> {
+	async function metadata<T>(path: string): Promise<T> {
 		await import('./main.js');
 		const express = (await import('express')).default as unknown as () => {get: ReturnType<typeof vi.fn>};
 		const app = express();
 		await vi.waitFor(() => {
 			expect(listen).toHaveBeenCalled();
 		});
-		const route = app.get.mock.calls.findLast(([path]) => path === '/.well-known/oauth-authorization-server') as [string, (req: unknown, res: {json: (body: {scopes_supported: string[]}) => void}) => void];
-		let scopes: string[] = [];
+		const route = app.get.mock.calls.findLast(([p]) => p === path) as [string, (req: unknown, res: {json: (body: T) => void}) => void];
+		let result: T | undefined;
 		route[1]({}, {
 			json(body) {
-				scopes = body.scopes_supported;
+				result = body;
 			},
 		});
-		return scopes;
+		return result!;
 	}
+
+	async function advertisedScopes(): Promise<string[]> {
+		return (await metadata<{scopes_supported: string[]}>('/.well-known/oauth-authorization-server')).scopes_supported;
+	}
+
+	async function advertisedName(): Promise<string | undefined> {
+		return (await metadata<{resource_name?: string}>('/.well-known/oauth-protected-resource')).resource_name;
+	}
+
+	it('advertises the default display name when MCP_DISPLAY_NAME is not set', async () => {
+		vi.stubEnv('MCP_DISPLAY_NAME', '');
+		expect(await advertisedName()).toBe('Google Contacts MCP Server');
+	});
+
+	it('advertises the display name given in MCP_DISPLAY_NAME', async () => {
+		vi.stubEnv('MCP_DISPLAY_NAME', 'Contacts (cloud)');
+		expect(await advertisedName()).toBe('Contacts (cloud)');
+	});
 
 	it('does not ask for Google Drive access by default', async () => {
 		vi.stubEnv('ENABLE_DRIVE_PHOTOS', '');

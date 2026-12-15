@@ -136,7 +136,7 @@ const transport = process.env.MCP_TRANSPORT || 'stdio';
 			resource: `${baseUrl}/mcp`,
 			authorization_servers: [baseUrl],
 			scopes_supported: CONTACTS_SCOPES,
-			resource_name: 'Google Contacts MCP Server',
+			resource_name: process.env.MCP_DISPLAY_NAME || 'Google Contacts MCP Server',
 			resource_documentation: 'https://github.com/domdomegg/google-contacts-mcp',
 		};
 

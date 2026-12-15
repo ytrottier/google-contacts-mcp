@@ -76,7 +76,7 @@ Deploy **Contacts (cloud)**:
 ```bash
 gcloud run deploy contacts-mcp --source . \
   --region "$REGION" --allow-unauthenticated --min-instances 0 \
-  --update-env-vars DISABLE_DELETE_TOOLS=1 \
+  --update-env-vars "DISABLE_DELETE_TOOLS=1,MCP_DISPLAY_NAME=Contacts (cloud)" \
   --set-secrets GOOGLE_CLIENT_ID=contacts-mcp-client-id:latest,GOOGLE_CLIENT_SECRET=contacts-mcp-client-secret:latest
 
 URL=$(gcloud run services describe contacts-mcp --region "$REGION" --format='value(status.url)')
@@ -89,7 +89,7 @@ Optionally, deploy **Contacts (cloud + Drive photos)**. It uses the same command
 ```bash
 gcloud run deploy contacts-mcp-drive --source . \
   --region "$REGION" --allow-unauthenticated --min-instances 0 \
-  --update-env-vars DISABLE_DELETE_TOOLS=1,ENABLE_DRIVE_PHOTOS=1 \
+  --update-env-vars "DISABLE_DELETE_TOOLS=1,ENABLE_DRIVE_PHOTOS=1,MCP_DISPLAY_NAME=Contacts (cloud + Drive photos)" \
   --set-secrets GOOGLE_CLIENT_ID=contacts-mcp-client-id:latest,GOOGLE_CLIENT_SECRET=contacts-mcp-client-secret:latest
 
 DRIVE_URL=$(gcloud run services describe contacts-mcp-drive --region "$REGION" --format='value(status.url)')
@@ -109,6 +109,8 @@ Notes:
 
   Do the same for `contacts-mcp-drive` if you deploy it. Sign-in is still required: the server accepts only Google sign-ins issued to your OAuth client.
 - `--min-instances 0` means the service sleeps when unused. The first request after a pause takes a few seconds, and the cost stays at or near zero for light use.
+- `MCP_DISPLAY_NAME` is the name Claude suggests when someone adds the connector. Without it, it suggests "Google Contacts MCP Server".
+- Each service has two addresses that both work: the deploy output's *Service URL* line prints one (with the project number), and the `echo` above prints the other (with a short code, ending in `.a.run.app`). Use the `echo` one everywhere: in `MCP_BASE_URL`, in step 4 and in step 5. If they differ, Claude won't show the service's name, and sign-in can fail.
 - `DISABLE_DELETE_TOOLS=1` leaves out the tools that permanently delete contacts, photos and labels. To turn them on later for a service: `gcloud run services update contacts-mcp --region "$REGION" --remove-env-vars DISABLE_DELETE_TOOLS`.
 
 ## 4. Add the redirect addresses to the Web client
