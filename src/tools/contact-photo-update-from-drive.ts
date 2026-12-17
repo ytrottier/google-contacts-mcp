@@ -90,7 +90,7 @@ export function registerContactPhotoUpdateFromDrive(server: McpServer, config: C
 		'contact_photo_update_from_drive',
 		{
 			title: 'Update contact photo from Google Drive',
-			description: 'Set (or replace) the photo for a contact from a JPEG or PNG file (max 5 MB) in a Google Drive folder named by the user. Prefer this over contact_photo_update when the image is in Google Drive. Returns the updated contact with its new photo URL and etag.',
+			description: 'Set (or replace) the photo for a contact from a JPEG or PNG file (max 5 MB) in a Google Drive folder named by the user. Only for photos already in the user\'s Drive: don\'t upload a photo to Drive just to use this tool. Prefer this over contact_photo_update when the image is in Google Drive. Returns the updated contact with its new photo URL and etag.',
 			inputSchema,
 			outputSchema,
 			annotations: {

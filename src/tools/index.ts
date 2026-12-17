@@ -29,13 +29,16 @@ export type {Config} from './types.js';
 export function registerAll(server: McpServer, config: Config): void {
 	// ENABLE_DRIVE_PHOTOS marks the server used for photo work, which also gets the other photo features
 	const photoWork = isDrivePhotosEnabled();
+	// Optional: lets clients pass a file path instead of base64 bytes for photos
+	// PHOTO_DIR is the earlier name of PHOTO_ROOT
+	const photoRoot = process.env.PHOTO_ROOT || process.env.PHOTO_DIR;
 
 	registerContactsList(server, config);
 	registerContactGet(server, config, {photoDetails: photoWork});
 	registerContactSearch(server, config);
 	registerContactCreate(server, config);
 	registerContactUpdate(server, config);
-	registerContactPhotoUpdate(server, config);
+	registerContactPhotoUpdate(server, config, {driveAndUrl: photoWork, photoRoot});
 	registerDirectorySearch(server, config);
 	registerContactGroupsList(server, config);
 	registerContactGroupGet(server, config);
@@ -46,9 +49,6 @@ export function registerAll(server: McpServer, config: Config): void {
 	registerOtherContactsSearch(server, config);
 	registerOtherContactCopyToContacts(server, config);
 
-	// Optional: lets clients pass a file path instead of base64 bytes for photos
-	// PHOTO_DIR is the earlier name of PHOTO_ROOT
-	const photoRoot = process.env.PHOTO_ROOT || process.env.PHOTO_DIR;
 	if (photoRoot) {
 		registerContactPhotoUpdateFromFile(server, config, photoRoot);
 	}

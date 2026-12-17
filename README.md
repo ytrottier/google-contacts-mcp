@@ -86,7 +86,7 @@ The server holds no tokens or state - it just proxies OAuth to Google.
 | `contact_create` | Create a new contact |
 | `contact_update` | Update an existing contact |
 | `contact_delete` | Permanently delete a contact |
-| `contact_photo_update` | Set or replace a contact's photo |
+| `contact_photo_update` | Set or replace a contact's photo from base64 data; refuses data that isn't a complete, undamaged JPEG or PNG |
 | `contact_photo_delete` | Remove a contact's photo |
 | `contact_photo_update_from_file` | Set a contact's photo from a JPEG/PNG file in `PHOTO_DIR` (only available when `PHOTO_DIR` is set) |
 | `contact_photo_update_from_drive` | Set a contact's photo from a JPEG/PNG file in a named Google Drive folder (only available when `ENABLE_DRIVE_PHOTOS=1`) |
