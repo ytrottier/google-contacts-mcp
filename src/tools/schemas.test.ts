@@ -24,6 +24,7 @@ const REQUIRED_INPUTS: Record<string, string[]> = {
 	contact_photo_update: ['resourceName', 'photoBytes'],
 	contact_photo_update_from_file: ['resourceName', 'folder', 'fileName'],
 	contact_photo_update_from_drive: ['resourceName', 'folder', 'fileName'],
+	contact_photo_update_from_url: ['resourceName', 'url'],
 	contact_photo_delete: ['resourceName'],
 	directory_search: ['query'],
 	contact_groups_list: [],

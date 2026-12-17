@@ -9,7 +9,7 @@ You can run two copies from the same code:
 | Service | What it can do | Google permissions it asks for |
 |---|---|---|
 | `contacts-mcp` → **Contacts (cloud)** | everything except photos from files | contacts only |
-| `contacts-mcp-drive` → **Contacts (cloud + Drive photos)** | the same, plus setting a photo from a Google Drive folder you name | contacts + read-only Google Drive |
+| `contacts-mcp-drive` → **Contacts (cloud + Drive photos)** | the same, plus setting a photo from a Google Drive folder you name or from a web address, and showing which contact photos are placeholders | contacts + read-only Google Drive |
 
 Each person who connects signs in with their own Google account, and the server only ever acts on that person's own contacts and Drive. The server stores no sign-ins: Claude holds each person's sign-in and sends it with each request.
 
@@ -142,7 +142,7 @@ From Claude on the web or your phone:
 
 1. *"Search my Google contacts for <someone you know is saved>."*
 2. *"Create a contact named Test Person at company Testco with job title Tester"*, then *"Update only the job title of Test Person to Chief Tester."* Check in Google Contacts that the company is still Testco.
-3. Drive copy only: put a small JPEG in a Drive folder, for example `Headshots`. Ask *"Set Test Person's photo from test.jpg in my Headshots folder."*
+3. Drive copy only: put a small JPEG in a Drive folder, for example `Headshots`. Ask *"Set Test Person's photo from test.jpg in my Headshots folder."* Then ask *"Set Test Person's photo from <the address of any JPEG or PNG on the web>"*, and *"Is Test Person's photo a placeholder?"*
 4. Delete Test Person in the Google Contacts web page.
 
 ## Updating later

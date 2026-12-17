@@ -5,7 +5,7 @@ This lets Claude read and edit your own Google Contacts: look people up, add peo
 | Version | Works when | Photos from a file | It asks Google for |
 |---|---|---|---|
 | **Contacts (cloud)** | anywhere: Claude on the web, phone, desktop, Cowork | no; send the photo in the chat instead | your contacts |
-| **Contacts (cloud + Drive photos)** | anywhere | yes, from a **Google Drive** folder you name | your contacts **and read-only access to your Google Drive** |
+| **Contacts (cloud + Drive photos)** | anywhere | yes, from a **Google Drive** folder you name, or from a web address | your contacts **and read-only access to your Google Drive** |
 | **Contacts (laptop)** | only in Claude Desktop on your computer, while it's on | yes, from a folder **on your computer** you name | your contacts |
 
 Whichever you pick:

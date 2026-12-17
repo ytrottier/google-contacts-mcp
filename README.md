@@ -89,6 +89,8 @@ The server holds no tokens or state - it just proxies OAuth to Google.
 | `contact_photo_update` | Set or replace a contact's photo |
 | `contact_photo_delete` | Remove a contact's photo |
 | `contact_photo_update_from_file` | Set a contact's photo from a JPEG/PNG file in `PHOTO_DIR` (only available when `PHOTO_DIR` is set) |
+| `contact_photo_update_from_drive` | Set a contact's photo from a JPEG/PNG file in a named Google Drive folder (only available when `ENABLE_DRIVE_PHOTOS=1`) |
+| `contact_photo_update_from_url` | Set a contact's photo from a JPEG/PNG at a public https address, downloaded by the server (only available when `ENABLE_DRIVE_PHOTOS=1`) |
 | `contact_groups_list` | List contact groups (labels) |
 | `contact_group_get` | Get a contact group, including its members |
 | `contact_group_create` | Create a new contact group |
@@ -100,6 +102,8 @@ The server holds no tokens or state - it just proxies OAuth to Google.
 | `other_contact_copy_to_contacts` | Save an "other contact" as a regular contact |
 
 In HTTP mode, set `MCP_DISPLAY_NAME` to change the name the server suggests to MCP clients when they add it (default: "Google Contacts MCP Server").
+
+`ENABLE_DRIVE_PHOTOS=1` sets the server up for photo work: it adds the Drive and web-address photo tools, asks for read-only Drive access, and makes `contact_get` show which photos are Google's generated placeholders and whether each was set on the contact or comes from the person's Google profile. The web-address tool only connects to public addresses over https on the standard port, checks every redirect, and accepts at most 5 MB.
 
 The People API has no trash. Set `DISABLE_DELETE_TOOLS=1` to leave out `contact_delete`, `contact_photo_delete`, and `contact_group_delete`.
 

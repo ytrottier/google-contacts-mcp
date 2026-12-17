@@ -11,6 +11,7 @@ import {registerContactPhotoUpdate} from './contact-photo-update.js';
 import {registerContactPhotoDelete} from './contact-photo-delete.js';
 import {registerContactPhotoUpdateFromFile} from './contact-photo-update-from-file.js';
 import {registerContactPhotoUpdateFromDrive} from './contact-photo-update-from-drive.js';
+import {registerContactPhotoUpdateFromUrl} from './contact-photo-update-from-url.js';
 import {isDrivePhotosEnabled} from '../utils/drive-api.js';
 import {registerDirectorySearch} from './directory-search.js';
 import {registerContactGroupsList} from './contact-groups-list.js';
@@ -26,8 +27,11 @@ import {registerOtherContactCopyToContacts} from './other-contact-copy-to-contac
 export type {Config} from './types.js';
 
 export function registerAll(server: McpServer, config: Config): void {
+	// ENABLE_DRIVE_PHOTOS marks the server used for photo work, which also gets the other photo features
+	const photoWork = isDrivePhotosEnabled();
+
 	registerContactsList(server, config);
-	registerContactGet(server, config);
+	registerContactGet(server, config, {photoDetails: photoWork});
 	registerContactSearch(server, config);
 	registerContactCreate(server, config);
 	registerContactUpdate(server, config);
@@ -50,8 +54,9 @@ export function registerAll(server: McpServer, config: Config): void {
 	}
 
 	// Optional, and off by default because it needs read access to the user's Google Drive
-	if (isDrivePhotosEnabled()) {
+	if (photoWork) {
 		registerContactPhotoUpdateFromDrive(server, config);
+		registerContactPhotoUpdateFromUrl(server, config);
 	}
 
 	// The People API has no trash, so allow running without the tools that permanently delete data
