@@ -147,8 +147,92 @@ From Claude on the web or your phone:
 
 ## Updating later
 
-```bash
-cd ~/google-contacts-mcp && git pull
-```
+Do this when the code has changed and you want the cloud connectors to run the new version. It takes about 15 minutes, most of it waiting. The people using the connectors don't need to do anything: the addresses stay the same and nobody has to sign in again.
 
-Then set `REGION` again and re-run the `gcloud run deploy …` command for each service from step 3. The `MCP_BASE_URL` and the secrets are kept.
+You need the same permission to deploy in the project as for the first setup.
+
+**How to copy and paste the commands:** each command is in a grey box. Copy the whole box: on GitHub, click the copy icon at the box's top right; otherwise select all of its text and press Ctrl+C. Then click inside the Cloud Shell panel, press Ctrl+V, and press Enter.
+
+### Open Cloud Shell
+
+1. Go to <https://console.cloud.google.com> and sign in with your work Google account.
+2. Look at the project name at the top left of the page. If it isn't the project the contacts servers run in, click it and choose that project.
+3. At the top right, click the small **>_** icon (*Activate Cloud Shell*). A dark panel opens at the bottom of the page. It can take a minute to start.
+
+   You should see a line ending in `$`, with your project's ID in brackets just before it. That's where you paste the commands.
+4. If a box asks you to authorize Cloud Shell, click **Authorize**. It may only appear after you paste the first command.
+
+### Get the new code
+
+5. Paste this:
+
+   ```bash
+   cd ~/google-contacts-mcp && git pull
+   ```
+
+   You should see a list of changed files, or `Already up to date.` Either way, carry on.
+
+   If you see `No such file or directory` instead, your Cloud Shell has no copy of the code yet (for example, someone else did the first setup). Paste this instead, which downloads a fresh copy:
+
+   ```bash
+   git clone -b yannick/main https://github.com/ytrottier/google-contacts-mcp ~/google-contacts-mcp && cd ~/google-contacts-mcp
+   ```
+
+### Find the region
+
+The region is the place where your servers run. The update commands need it.
+
+6. Paste this:
+
+   ```bash
+   gcloud run services list
+   ```
+
+   You should see a small table with a line for `contacts-mcp`, and one for `contacts-mcp-drive` if you set up the Drive copy. The **REGION** column shows the region, for example `northamerica-northeast1`.
+
+   If it says `Listed 0 items`, the wrong project is selected: go back to step 2.
+7. Type `REGION=` followed by the region from the table, with no spaces, and press Enter. For example:
+
+   ```bash
+   REGION=northamerica-northeast1
+   ```
+
+   This prints nothing. That's normal. If you close Cloud Shell or it restarts, do this step again before the next ones.
+
+### Update the servers
+
+8. Update **Contacts (cloud)** by pasting this:
+
+   ```bash
+   gcloud run deploy contacts-mcp --source . \
+     --region "$REGION" --allow-unauthenticated --min-instances 0 \
+     --update-env-vars "DISABLE_DELETE_TOOLS=1,MCP_DISPLAY_NAME=Contacts (cloud)" \
+     --set-secrets GOOGLE_CLIENT_ID=contacts-mcp-client-id:latest,GOOGLE_CLIENT_SECRET=contacts-mcp-client-secret:latest
+   ```
+
+   It takes a few minutes. It's finished when you see a line starting with `Service URL:`.
+
+   **If it also says "Setting IAM policy failed"**, that's harmless on an update. It appears when your organization blocks public access to Cloud Run services, and the first setup already worked around it (the `--no-invoker-iam-check` note in step 3). The new version is running. The message suggests another command to run, which mentions `allUsers`. **Don't run it.** It would try to open the service to everyone, which your organization's policy blocks on purpose, and the service doesn't need it.
+
+   If it stops with a line starting with `ERROR:` and no `Service URL:`, the update didn't go through and the previous version keeps running. Copy the error and ask whoever administers your organization's Google Cloud for help.
+9. If you set up **Contacts (cloud + Drive photos)**, update it too by pasting this:
+
+   ```bash
+   gcloud run deploy contacts-mcp-drive --source . \
+     --region "$REGION" --allow-unauthenticated --min-instances 0 \
+     --update-env-vars "DISABLE_DELETE_TOOLS=1,ENABLE_DRIVE_PHOTOS=1,MCP_DISPLAY_NAME=Contacts (cloud + Drive photos)" \
+     --set-secrets GOOGLE_CLIENT_ID=contacts-mcp-client-id:latest,GOOGLE_CLIENT_SECRET=contacts-mcp-client-secret:latest
+   ```
+
+   Again, wait for `Service URL:`. "Setting IAM policy failed" is harmless here too. Don't run the command it suggests.
+
+The settings from the first setup are kept, including `MCP_BASE_URL` and the client ID and secret, so there is nothing to change in the Google Cloud console or in Claude. You can close the Cloud Shell panel.
+
+### Check that it works
+
+10. In Claude, start a new chat with **Contacts (cloud)** turned on. Ask: *"Search my Google contacts for <someone you know is saved>."* You should see their details.
+11. If you updated the Drive copy, start a new chat with **Contacts (cloud + Drive photos)** turned on, then:
+    1. Ask: *"Create a contact named Test Person."*
+    2. Ask: *"Is Test Person's photo a placeholder?"* Claude should say yes: a new contact only has the letter that Google puts in place of a photo.
+    3. On any web page, right-click a photo and choose **Copy image address** (in some browsers, *Copy image link*). In Claude, type *"Set Test Person's photo from "*, paste the address, and send. Claude should say the photo was set. If it says the address gave a web page or a WebP image, try another photo: only JPEG and PNG images work.
+    4. Open [Google Contacts](https://contacts.google.com) and check that Test Person has the photo. Then delete Test Person there.

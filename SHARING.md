@@ -25,6 +25,8 @@ Click **Add**, then sign in with your work Google account and allow the permissi
 
 If you don't see *Add custom connector*, your Claude organization owner may need to add the connector for the organization.
 
+**Photos from the web (Drive version only).** On the web page, right-click the photo and choose **Copy image address** (in some browsers, *Copy image link*). Then type *"Set Jane's photo from "*, paste the address, and send. For example: *"Set Jane's photo from https://example.com/team/jane.jpg"*. This works for JPEG and PNG photos up to 5 MB that anyone can see without signing in. If Claude says the address gave a web page, you copied the page's address instead of the photo's: right-click the photo itself. If it says the photo is a WebP or GIF image, pick another photo.
+
 ## Laptop version
 
 Follow `SETUP-WINDOWS.md`. It needs Node.js and about 15 minutes. You choose your own top-level photo folder (`PHOTO_ROOT`) in the setup, and the tool never reads outside it. Use the client ID and secret given to you by whoever set it up, and don't share them outside your organization.

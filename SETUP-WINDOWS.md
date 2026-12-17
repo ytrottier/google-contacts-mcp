@@ -121,11 +121,39 @@ The People API has no trash. If something goes wrong, open [Google Contacts](htt
 
 ## Updating later
 
-```powershell
-cd "$env:USERPROFILE\mcp\google-contacts-mcp"
-git pull
-npm.cmd ci
-npm.cmd run build
-```
+Do this when the code has changed and you want the laptop version to run the new code. It takes about 5 minutes. Your Google sign-in, your photo folder and your Claude Desktop settings are kept, so you don't need to redo steps 1, 3 or 4.
 
-Then restart Claude Desktop.
+Copy each command below, paste it into PowerShell (right-click, or Ctrl+V), and press Enter.
+
+1. **Quit Claude Desktop completely**: right-click its icon in the tray at the bottom right of the screen, near the clock, and choose *Quit*. If you don't see the icon, click the small **^** arrow there first. Closing the window isn't enough.
+2. Open PowerShell: click **Start**, type `PowerShell`, and press Enter. A window opens with a line ending in `>`.
+3. Go to the folder where you installed the server:
+
+   ```powershell
+   cd "$env:USERPROFILE\mcp\google-contacts-mcp"
+   ```
+
+   The line now ends in `google-contacts-mcp>`.
+4. Get the new code:
+
+   ```powershell
+   git pull
+   ```
+
+   You should see a list of changed files, or `Already up to date.` Either way, carry on: the next two steps make sure Claude Desktop uses the code that's in the folder.
+5. Install what the new code needs:
+
+   ```powershell
+   npm.cmd ci
+   ```
+
+   This takes a minute or two. Near the end, you should see a line like `added 300 packages, and audited 301 packages`. Lines starting with `npm warn` are normal.
+6. Build it:
+
+   ```powershell
+   npm.cmd run build
+   ```
+
+   You should see two lines starting with `>`, then nothing else. If any line mentions `error`, the build failed: copy the text and ask for help before you start Claude Desktop again.
+7. Start Claude Desktop again. Under *Settings → Developer*, `Contacts (laptop)` should show as running.
+8. In a new chat, ask: *"Search my Google contacts for <a colleague you know is saved>."* You should see their details.
